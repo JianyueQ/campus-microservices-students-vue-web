@@ -6,63 +6,39 @@
         <!-- 添加侧边栏Logo和系统名称 -->
         <div class="sidebar-header">
           <img src="@/assets/logo/logo.png" alt="Logo" class="logo">
-          <span class="system-name">校园微服务后台</span>
+          <span class="system-name">校园微服务平台</span>
         </div>
         <el-menu-item index="/notice">
           <el-icon>
             <Comment/>
           </el-icon>
-          <template #title><span>公告管理</span></template>
+          <template #title><span>公告通知查看</span></template>
         </el-menu-item>
-        <el-sub-menu index="/data">
-          <template #title>
-            <el-icon>
-              <Histogram/>
-            </el-icon>
-            <span>数据管理</span>
-          </template>
-          <el-menu-item index="/data/attendance">
-            <el-icon>
-              <PieChart/>
-            </el-icon>
-            <span>考勤数据统计</span>
-          </el-menu-item>
-          <el-menu-item index="/data/dataAnalysis">
-            <el-icon>
-              <PieChart/>
-            </el-icon>
-            <span>数据分析</span>
-          </el-menu-item>
-        </el-sub-menu>
-        <el-menu-item index="/userManagement">
-          <el-icon>
-            <User/>
-          </el-icon>
-          <span>用户管理</span>
+        <el-menu-item index="/schedule">
+          <el-icon><Memo /></el-icon>
+          <span>课表查询</span>
         </el-menu-item>
         <el-menu-item index="/course">
           <el-icon>
             <Folder/>
           </el-icon>
-          <span>课程管理</span>
+          <span>选课管理</span>
         </el-menu-item>
         <el-menu-item index="/score">
           <el-icon>
             <Document/>
           </el-icon>
-          <span>成绩管理</span>
+          <span>成绩查询</span>
         </el-menu-item>
         <el-menu-item index="/resource">
           <el-icon>
             <Link/>
           </el-icon>
-          <span>资源管理</span>
+          <span>资源下载</span>
         </el-menu-item>
-        <el-menu-item index="/systemMonitor">
-          <el-icon>
-            <Cpu/>
-          </el-icon>
-          <span>系统监控</span>
+        <el-menu-item index="/attendance">
+          <el-icon><Location /></el-icon>
+          <span>考勤签到</span>
         </el-menu-item>
       </el-menu>
       <!-- 右侧侧边栏 -->
@@ -125,7 +101,18 @@
 </template>
 
 <script setup>
-import {Comment, Cpu, Document, Folder, Histogram, Link, PieChart, SwitchButton, User,} from "@element-plus/icons-vue";
+import {
+  Comment,
+  Cpu,
+  Document,
+  Folder,
+  Histogram,
+  Link,
+  Location, Memo,
+  PieChart,
+  SwitchButton,
+  User,
+} from "@element-plus/icons-vue";
 import Default from "@/assets/images/default.png"
 import {useUserInfoStore} from "@/stores/user.js";
 import {logoutService, userInfoService} from "@/api/user.js";

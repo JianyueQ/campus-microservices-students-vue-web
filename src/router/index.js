@@ -5,14 +5,12 @@ import Notice from "@/views/notice/Notice.vue";
 import index from "@/views/layout/index.vue";
 import Login from "@/views/Login.vue";
 import NotFound from "@/views/error/404.vue"
-import AttendanceStatistics from "@/views/attendance/AttendanceStatistics.vue";
-import UserManagement from "@/views/user/UserManagement.vue";
-import CourseManagement from "@/views/course/CourseManagement.vue";
-import ScoreManagement from "@/views/score/ScoreManagement.vue";
 import ResourceManagement from "@/views/resource/ResourceManagement.vue";
-import SystemMonitor from "@/views/system/SystemMonitor.vue";
-import DataAnalysis from "@/views/analysis/DataAnalysis.vue";
 import UserIndex from "@/views/userIndex/UserIndex.vue";
+import ScoreQuery from "@/views/score/ScoreQuery.vue";
+import CourseSelection from "@/views/course/CourseSelection.vue";
+import ScheduleQuery from "@/views/schedule/ScheduleQuery.vue";
+import AttendanceCheck from "@/views/attendance/AttendanceCheck.vue";
 
 
 //定义路由关系
@@ -24,41 +22,29 @@ const routes = [
             {
                 path: '/notice',
                 component: Notice,
-                meta: {title: '公告管理', requiresAuth: true}
+                meta: {title: '公告通知查看', requiresAuth: true}
             },
             {
-                path: '/data', meta: {title: '数据管理', requiresAuth: true}, children: [
-                    {   path: '/data/attendance',
-                        component: AttendanceStatistics,
-                        meta: {title: '考勤数据统计', requiresAuth: true}
-                    },
-                    {   path: '/data/dataAnalysis',
-                        component: DataAnalysis,
-                        meta: {title: '数据分析', requiresAuth: true}
-                    },
-                ]
-            },
-            {
-                path: '/userManagement',
-                component: UserManagement,
-                meta: {title: '用户管理', requiresAuth: true}
+                path: '/schedule',
+                component: ScheduleQuery,
+                meta: {title: '课表查询', requiresAuth: true}
             },
             {
                 path: '/course',
-                component: CourseManagement,
-                meta: {title: '课程管理', requiresAuth: true}
+                component: CourseSelection,
+                meta: {title: '选课管理', requiresAuth: true}
             },
             {   path: '/score',
-                component: ScoreManagement,
-                meta: {title: '成绩管理', requiresAuth: true}
+                component: ScoreQuery,
+                meta: {title: '成绩查询', requiresAuth: true}
             },
             {   path: '/resource',
                 component: ResourceManagement,
-                meta: {title: '资源管理', requiresAuth: true}
+                meta: {title: '资源下载', requiresAuth: true}
             },
-            {   path: '/systemMonitor',
-                component: SystemMonitor,
-                meta: {title: '系统监控', requiresAuth: true}
+            {   path: '/attendance',
+                component: AttendanceCheck,
+                meta: {title: '考勤签到', requiresAuth: true}
             },
             {
                 path: '/user/index',

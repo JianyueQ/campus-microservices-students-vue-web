@@ -1,9 +1,11 @@
-<template>
-  <span>6</span>
-</template>
 <script setup>
 
 </script>
+
+<template>
+
+</template>
+
 <style scoped lang="scss">
 
 </style>
