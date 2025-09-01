@@ -17,7 +17,7 @@ instance.interceptors.request.use(
     (config) => {
         const tokenStore = useTokenStore();
         if (tokenStore.token) {
-            config.headers.Authentication = tokenStore.token
+            config.headers.Token = tokenStore.token
         }
         return config;
     },
@@ -29,16 +29,28 @@ instance.interceptors.request.use(
 //添加响应拦截器
 instance.interceptors.response.use(
     result => {
+        // 如果是blob类型，直接返回，不进行统一处理
+        if (result.config.responseType === 'blob') {
+            return result;
+        }
         if (result.data.code === 1) {
             return result.data;
         } else if (result.data.code === 0) {
-            ElMessage({
-                showClose: true,
-                message: result.data.msg,
-                type: 'error',
-            })
+            // ElMessage({
+            //     showClose: true,
+            //     message: result.data.msg,
+            //     type: 'error',
+            // })
+            // 如果设置了跳过错误处理，则不显示全局错误消息
+            if (!result.config.skipGlobalError) {
+                ElMessage({
+                    showClose: true,
+                    message: result.data.msg,
+                    type: 'error',
+                })
+            }
+            return Promise.reject(result.data);//异步的状态转化成失败的状态
         }
-        return Promise.reject(err);//异步的状态转化成失败的状态
     },
     err => {
         if (err.response.status === 403) {

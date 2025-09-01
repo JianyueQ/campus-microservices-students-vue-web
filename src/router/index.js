@@ -11,7 +11,9 @@ import ScoreQuery from "@/views/score/ScoreQuery.vue";
 import CourseSelection from "@/views/course/CourseSelection.vue";
 import ScheduleQuery from "@/views/schedule/ScheduleQuery.vue";
 import AttendanceCheck from "@/views/attendance/AttendanceCheck.vue";
-
+// 导入token和用户信息store
+import { useTokenStore } from '@/stores/token';
+import { useUserInfoStore } from '@/stores/user';
 
 //定义路由关系
 const routes = [
@@ -66,6 +68,30 @@ const router = createRouter({
     history: createWebHistory(),
     routes: routes,
 })
+
+// 添加导航守卫
+router.beforeEach((to, from, next) => {
+    // 如果访问的是登录页面，直接放行
+    if (to.path === '/login') {
+        next();
+        return;
+    }
+
+    // 检查是否需要认证
+    if (to.meta.requiresAuth) {
+        const tokenStore = useTokenStore();
+        const userInfoStore = useUserInfoStore();
+
+        // 如果没有token或用户信息，跳转到登录页
+        if (!tokenStore.token || !userInfoStore.info || Object.keys(userInfoStore.info).length === 0) {
+            next('/login');
+            return;
+        }
+    }
+
+    // 其他情况正常放行
+    next();
+});
 
 //导出路由器
 export default router

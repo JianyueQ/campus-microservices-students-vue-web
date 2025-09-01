@@ -3,7 +3,7 @@
   <div class="login-container">
     <el-form ref="form" autocomplete="off" :model="loginData" :rules="rules">
       <div class="title">
-        <span>校园公益平台后台管理系统</span>
+        <span>校园微服务系统</span>
       </div>
       <el-form-item prop="username">
         <el-input :prefix-icon="User" placeholder="请输入用户名" type="username"
@@ -40,9 +40,6 @@
         <el-button class="button" type="primary" auto-insert-space @click="login" :loading="loading">登录</el-button>
       </el-form-item>
     </el-form>
-    <el-footer class="footer">
-      <!--      校园公益平台 2025 Created by jk6-->
-    </el-footer>
   </div>
 </template>
 

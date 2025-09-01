@@ -15,7 +15,9 @@
           <template #title><span>公告通知查看</span></template>
         </el-menu-item>
         <el-menu-item index="/schedule">
-          <el-icon><Memo /></el-icon>
+          <el-icon>
+            <Memo/>
+          </el-icon>
           <span>课表查询</span>
         </el-menu-item>
         <el-menu-item index="/course">
@@ -37,7 +39,9 @@
           <span>资源下载</span>
         </el-menu-item>
         <el-menu-item index="/attendance">
-          <el-icon><Location /></el-icon>
+          <el-icon>
+            <Location/>
+          </el-icon>
           <span>考勤签到</span>
         </el-menu-item>
       </el-menu>
@@ -60,8 +64,8 @@
             <div class="avatar-container">
               <el-dropdown placement="bottom-end" @command="handleCommand">
                 <span class="el-dropdown__box">
-                  <el-avatar :src="userStore.info.imagesUrl || Default" class="avatar"/>
-                  <strong class="username">{{ userData.name }}</strong>
+                  <el-avatar :src="userStore.info.avatar || Default" class="avatar"/>
+                  <strong class="username">{{ userData.realName }}</strong>
                 </span>
                 <template #dropdown>
                   <el-dropdown-menu>
@@ -94,25 +98,14 @@
           </router-view>
         </el-main>
         <!-- 底栏容器 -->
-        <el-footer> 校园微服务后台管理 ©2025 Created by JianYue</el-footer>
+        <el-footer> 校园微服务系统 ©2025 Created by Wei Jiajun</el-footer>
       </el-container>
     </el-container>
   </div>
 </template>
 
 <script setup>
-import {
-  Comment,
-  Cpu,
-  Document,
-  Folder,
-  Histogram,
-  Link,
-  Location, Memo,
-  PieChart,
-  SwitchButton,
-  User,
-} from "@element-plus/icons-vue";
+import {Comment, Document, Folder, Link, Location, Memo, School, SwitchButton, User,} from "@element-plus/icons-vue";
 import Default from "@/assets/images/default.png"
 import {useUserInfoStore} from "@/stores/user.js";
 import {logoutService, userInfoService} from "@/api/user.js";
@@ -122,22 +115,11 @@ import {useTokenStore} from "@/stores/token.js";
 import {provide, ref, watch} from "vue";
 
 const TokenStore = useTokenStore();
-const getUserInfo = useUserInfoStore().getInfo();
 const userStore = useUserInfoStore();
 const removeUserInfo = useUserInfoStore();
 const router = useRouter();
 const route = useRoute();
-const userData = ref(
-    {
-      name: getUserInfo.name,
-      imagesUrl: getUserInfo.imagesUrl,
-      email: getUserInfo.email,
-      contactInfo: getUserInfo.contactInfo,
-      sex: getUserInfo.sex,
-      userType: getUserInfo.userType,
-      createTime: getUserInfo.createTime
-    }
-)
+const userData = ref({})
 
 const userInfo = async () => {
   // 调用查询用户信息接口,将信息存入持久化存储

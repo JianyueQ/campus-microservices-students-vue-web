@@ -18,9 +18,9 @@
                   <el-icon>
                     <user/>
                   </el-icon>
-                  用户昵称
+                  真实姓名
                 </div>
-                <div class="pull-right">{{ userData.name }}</div>
+                <div class="pull-right">{{ userData.realName }}</div>
               </li>
               <li class="list-group-item">
                 <div>
@@ -29,34 +29,69 @@
                   </el-icon>
                   手机号码
                 </div>
-                <div class="pull-right">{{ userData.contactInfo }}</div>
+                <div class="pull-right">{{ userData.phone }}</div>
               </li>
               <li class="list-group-item">
                 <div>
                   <el-icon>
                     <Message/>
                   </el-icon>
-                  用户邮箱
+                  邮箱
                 </div>
                 <div class="pull-right">{{ userData.email }}</div>
               </li>
               <li class="list-group-item">
                 <div>
-                  <el-icon>
-                    <Avatar/>
-                  </el-icon>
-                  所属角色
+                  <el-icon><StarFilled /></el-icon>
+                  学号
                 </div>
-                <div class="pull-right">{{ userData.userType }}</div>
+                <div class="pull-right">{{ userData.studentVO.studentNo }}</div>
               </li>
               <li class="list-group-item">
                 <div>
-                  <el-icon>
-                    <Timer/>
-                  </el-icon>
-                  创建日期
+                  <el-icon><School /></el-icon>
+                  学院
                 </div>
-                <div class="pull-right">{{ userData.createTime }}</div>
+                <div class="pull-right">{{ userData.studentVO.collegeName }}</div>
+              </li>
+              <li class="list-group-item">
+                <div>
+                  <el-icon><School /></el-icon>
+                  专业
+                </div>
+                <div class="pull-right">{{ userData.studentVO.majorName }}</div>
+              </li>
+              <li class="list-group-item">
+                <div>
+                  <el-icon><School /></el-icon>
+                  班级
+                </div>
+                <div class="pull-right">{{ userData.studentVO.className }}</div>
+              </li>
+              <li class="list-group-item">
+                <div>
+                  <el-icon><Promotion /></el-icon>
+                  年级
+                </div>
+                <div class="pull-right">{{ userData.studentVO.grade }}</div>
+              </li>
+              <li class="list-group-item">
+                <div>
+                  <el-icon><Reading /></el-icon>
+                  学历
+                </div>
+                <div class="pull-right">{{ userData.studentVO.educationLevel }}</div>
+              </li>
+              <li class="list-group-item">
+                <div>
+                  <el-icon><Loading /></el-icon>
+                  学籍状态
+                </div>
+                <div class="pull-right">
+                  <el-tag :type="getStatusType(userData.studentVO.status)">
+                    {{ getStatusName(userData.studentVO.status) }}
+                  </el-tag>
+                </div>
               </li>
             </ul>
           </div>
@@ -84,12 +119,11 @@
 </template>
 <script setup>
 import UserInfo from "@/views/userIndex/UserInfo.vue";
-import {onMounted, ref, watch} from "vue";
+import {computed, ref} from "vue";
 import {useRoute} from "vue-router";
 import UserResetPassword from "@/views/userIndex/UserResetPassword.vue";
-import {Avatar, Message, Phone, Promotion, Timer, User} from "@element-plus/icons-vue";
+import {Loading, Message, Phone, Promotion, Reading, School, StarFilled, User} from "@element-plus/icons-vue";
 import {useUserInfoStore} from '@/stores/user';
-import {computed} from 'vue';
 import UserAvatar from "@/views/userIndex/UserAvatar.vue";
 import {userInfoService} from "@/api/user.js";
 
@@ -98,35 +132,92 @@ const route = useRoute()
 const store = useUserInfoStore();
 
 
-const userData = ref(
-    {
-      name: "",
-      contactInfo: "",
-      email: "",
-      sex: "",
-      imagesUrl: "",
-      createTime: "",
-      userType: "",
-    }
-)
+const userData = ref({
+  realName: '',
+  phone: '',
+  email: '',
+  avatar: '',
+  gender: '',
+  status: '',
+  userType: '',
+  studentVO: {
+    studentNo: '',
+    collegeName: '',
+    majorName: '',
+    className: '',
+    enrollmentYear: undefined,
+    grade: '',
+    educationLevel: undefined,
+    status: 1
+  },
+})
 const roleMap = {
-  admin: '普通管理员',
-  superAdmin: '超级管理员'
+  1: '学生'
 };
+//处理学历
+const educationLevelMap = {
+  //学历层次（1:专科, 2:本科, 3:研究生）
+  1: '专科',
+  2: '本科',
+  3: '研究生'
+}
+// 获取状态标签类型
+const getStatusType = (status) => {
+  switch (status) {
+    case 0:
+      return 'info'; // 灰色
+    case 1:
+      return 'success'; // 绿色
+    case 2:
+      return 'danger'; // 红色
+    default:
+      return '';
+  }
+};
+//处理学籍状态
+const getStatusName = (status) => {
+  //学籍状态（1:在读, 2:休学, 3:退学, 4:毕业）
+  switch (status) {
+    case 1:
+      return '在读';
+    case 2:
+      return '休学';
+    case 3:
+      return '退学';
+    case 4:
+      return '毕业';
+    default:
+      return '未知状态';
+  }
+}
 
 //获取用户信息
 const getUserInfo = async () => {
   const result = await userInfoService();
   const roleName = computed(() => {
-    return roleMap[result.data.position] || '未知角色';
+    return roleMap[result.data.userType] || '未知角色';
+  });
+  const educationLevelName = computed(() => {
+    return educationLevelMap[result.data.studentVO.educationLevel] || '未知学历';
   });
   userData.value = {
-    name: result.data.name,
-    contactInfo: result.data.contactInfo,
+    realName: result.data.realName,
+    phone: result.data.phone,
     email: result.data.email,
-    sex: result.data.sex,
+    avatar: result.data.avatar,
+    gender: result.data.gender,
+    status: result.data.status,
     userType: roleName,
-    createTime: result.data.createTime,
+    studentVO: {
+      studentNo: result.data.studentVO.studentNo,
+      collegeName: result.data.studentVO.collegeName,
+      majorName: result.data.studentVO.majorName,
+      className: result.data.studentVO.className,
+      enrollmentYear: result.data.studentVO.enrollmentYear,
+      grade: result.data.studentVO.grade,
+      educationLevel: educationLevelName,
+      status: result.data.studentVO.status,
+    },
   }
   useUserInfoStore().setInfo(result.data);
 }
@@ -143,38 +234,6 @@ getUserInfo();
         justify-content: center;
         margin-bottom: 20px;
         position: relative;
-
-        //.el-avatar {
-        //  cursor: pointer;
-        //  transition: filter 0.3s;
-        //}
-
-        //.plus-icon {
-        //  position: absolute;
-        //  top: 50%;
-        //  left: 50%;
-        //  transform: translate(-50%, -50%);
-        //  font-size: 24px;
-        //  color: #ffffff;
-        //  background-color: rgba(0, 0, 0, 0.7);
-        //  border-radius: 50%;
-        //  width: 40px;
-        //  height: 40px;
-        //  display: flex;
-        //  align-items: center;
-        //  justify-content: center;
-        //  opacity: 0;
-        //  transition: opacity 0.3s;
-        //
-        //  // 鼠标悬停时显示 + 号图标
-        //  .avatar-container:hover & {
-        //    opacity: 1  !important;
-        //  }
-        //}
-        // 鼠标悬停时头像变暗
-        //&:hover .el-avatar {
-        //  filter: brightness(0.7);
-        //}
       }
 
       .list-group {
