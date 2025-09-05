@@ -12,7 +12,7 @@
           <el-icon>
             <Comment/>
           </el-icon>
-          <template #title><span>公告通知查看</span></template>
+          <template #title><span>公告查看</span></template>
         </el-menu-item>
         <el-menu-item index="/schedule">
           <el-icon>
@@ -74,6 +74,13 @@
                   </el-dropdown-menu>
                 </template>
               </el-dropdown>
+              <el-button class="message-btn" type="primary" link @click="messageDrawer = true">
+                <el-badge :value="unreadCount" :max="99" :hidden="unreadCount === 0">
+                  <el-icon :size="20">
+                    <Bell/>
+                  </el-icon>
+                </el-badge>
+              </el-button>
             </div>
           </div>
           <div class="header-right">
@@ -101,18 +108,41 @@
         <el-footer> 校园微服务系统 ©2025 Created by Wei Jiajun</el-footer>
       </el-container>
     </el-container>
+
+    <!-- 消息弹窗 -->
+    <el-drawer v-model="messageDrawer" title="消息通知" direction="rtl" size="400px">
+      <div class="message-list">
+        <el-empty v-if="messages.length === 0" description="暂无消息"/>
+        <div v-else>
+          <el-card
+              v-for="(message, index) in messages"
+              :key="index"
+              class="message-card"
+              :class="{ 'unread': !message.read }"
+              @click="markAsRead(index)"
+          >
+            <div class="message-content">
+              <h4>{{ message.title }}</h4>
+              <p>{{ message.content }}</p>
+              <small>{{ formatTime(message.time) }}</small>
+            </div>
+          </el-card>
+        </div>
+      </div>
+    </el-drawer>
   </div>
 </template>
 
 <script setup>
-import {Comment, Document, Folder, Link, Location, Memo, School, SwitchButton, User,} from "@element-plus/icons-vue";
+import {Bell, Comment, Document, Folder, Link, Location, Memo, SwitchButton, User,} from "@element-plus/icons-vue";
 import Default from "@/assets/images/default.png"
 import {useUserInfoStore} from "@/stores/user.js";
 import {logoutService, userInfoService} from "@/api/user.js";
 import {useRoute, useRouter} from "vue-router";
 import {ElMessage, ElMessageBox} from "element-plus";
 import {useTokenStore} from "@/stores/token.js";
-import {provide, ref, watch} from "vue";
+import {onBeforeUnmount, provide, ref, watch} from "vue";
+
 
 const TokenStore = useTokenStore();
 const userStore = useUserInfoStore();
@@ -121,14 +151,131 @@ const router = useRouter();
 const route = useRoute();
 const userData = ref({})
 
+// 消息相关
+const messageDrawer = ref(false);
+const messages = ref([]);
+const unreadCount = ref(0);
+const websocket = ref(null);
+
+
+// 格式化时间的函数
+const formatTime = (date) => {
+  if (!date) return '';
+
+  const now = new Date();
+  const time = new Date(date);
+
+  // 计算时间差（毫秒）
+  const diff = now - time;
+
+  // 如果是今天
+  if (diff < 86400000) {
+    const hours = time.getHours();
+    const minutes = time.getMinutes();
+    return `${hours}:${minutes}`;
+  }
+
+  // 如果是昨天
+  if (diff < 172800000) {
+    return '昨天 ' + time.getHours() + ':' + time.getMinutes();
+  }
+
+  // 其他情况显示完整日期
+  return time.toLocaleDateString();
+};
+
+
 const userInfo = async () => {
   // 调用查询用户信息接口,将信息存入持久化存储
   const result = await userInfoService();
   const infoStore = useUserInfoStore();
   infoStore.setInfo(result.data);
   userData.value = result.data;
+  // 初始化WebSocket连接
+  initWebSocket(infoStore.getInfo().studentVO.id);
 }
 userInfo();
+
+// 初始化WebSocket连接
+const initWebSocket = (userId) => {
+  // 确保userId存在
+  if (!userId) {
+    console.error('无法建立WebSocket连接：userId不存在');
+    return;
+  }
+
+  // 使用代理地址连接WebSocket
+  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const wsUrl = `${protocol}//${window.location.host}/websocket/attendance/${userId}`;
+
+  try {
+    websocket.value = new WebSocket(wsUrl);
+
+    websocket.value.onopen = () => {
+      console.log('WebSocket连接已建立:', wsUrl);
+    };
+
+    websocket.value.onmessage = (event) => {
+      try {
+        const message = JSON.parse(event.data);
+        handleMessage(message);
+        // 派发自定义事件，让其他组件可以监听WebSocket消息
+        window.dispatchEvent(new CustomEvent('websocketMessage', { detail: message }));
+      } catch (e) {
+        console.error('解析WebSocket消息失败:', e);
+      }
+    };
+
+    websocket.value.onerror = (error) => {
+      console.error('WebSocket错误:', error);
+    };
+
+    websocket.value.onclose = () => {
+      console.log('WebSocket连接已关闭');
+    };
+  } catch (e) {
+    console.error('创建WebSocket连接失败:', e);
+  }
+};
+// 处理接收到的消息
+const handleMessage = (message) => {
+  // 添加新消息到列表
+  messages.value.unshift({
+    title: message.title || '新消息',
+    content: message.content || '',
+    time: new Date(),
+    read: false
+  });
+
+  // 更新未读消息数
+  unreadCount.value++;
+
+  console.log('新消息:', message)
+  // 显示通知
+  ElMessage({
+    message: message.title || '您收到一条新消息',
+    type: 'info',
+    duration: 3000
+  });
+
+  // 当收到考勤相关消息时自动打开消息抽屉
+  if (message.title && message.title.includes('考勤')) {
+    messageDrawer.value = true;
+  }
+};
+// 标记消息为已读
+const markAsRead = (index) => {
+  // 将消息标记为已读
+  messages.value[index].read = true;
+
+  // 更新未读消息数
+  unreadCount.value--;
+
+  // 如果所有消息都已读，隐藏红点
+  if (unreadCount.value <= 0) {
+    unreadCount.value = 0;
+  }
+};
 
 // 生成数组数据
 const breadcrumbData = ref([]);
@@ -249,7 +396,12 @@ const handleCommand = (command) => {
   }
 }
 
-
+// 组件销毁前关闭WebSocket连接
+onBeforeUnmount(() => {
+  if (websocket.value) {
+    websocket.value.close();
+  }
+});
 </script>
 <style lang="scss" scoped>
 .layout {
@@ -463,5 +615,33 @@ const handleCommand = (command) => {
   }
 }
 
+.message-list {
+  .message-card {
+    margin-bottom: 10px;
+    cursor: pointer;
+
+    &.unread {
+      border-left: 4px solid #409eff;
+      background-color: #f0f8ff;
+    }
+
+    .message-content {
+      h4 {
+        margin: 0 0 5px 0;
+        font-size: 16px;
+      }
+
+      p {
+        margin: 5px 0;
+        font-size: 14px;
+        color: #666;
+      }
+
+      small {
+        color: #999;
+      }
+    }
+  }
+}
 </style>
 
