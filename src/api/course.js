@@ -15,10 +15,6 @@ export const selectCourseService = (data) => {
     return request.post('/student/course/select', data)
 }
 
-// // 删除选课（整合取消选课和批量取消选课）
-// export const deselectCoursesService = (data,) => {
-//     return request.delete('/student/course/deselect', { data })
-// }
 // 删除选课（整合取消选课和批量取消选课）
 export const deselectCoursesService = (data, skipGlobalError = false) => {
     return request.delete('/student/course/deselect', {
