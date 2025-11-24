@@ -14,6 +14,7 @@ import AttendanceCheck from "@/views/attendance/AttendanceCheck.vue";
 // 导入token和用户信息store
 import { useTokenStore } from '@/stores/token';
 import { useUserInfoStore } from '@/stores/user';
+import Qa from "@/views/qa/Qa.vue";
 
 //定义路由关系
 const routes = [
@@ -47,6 +48,11 @@ const routes = [
             {   path: '/attendance',
                 component: AttendanceCheck,
                 meta: {title: '考勤签到', requiresAuth: true}
+            },
+            {
+                path: '/Qa',
+                component: Qa,
+                meta: {title: 'AI助手', requiresAuth: true}
             },
             {
                 path: '/user/index',

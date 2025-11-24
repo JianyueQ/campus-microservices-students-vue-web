@@ -44,6 +44,12 @@
           </el-icon>
           <span>考勤签到</span>
         </el-menu-item>
+        <el-menu-item index="/qa">
+          <el-icon>
+            <StarFilled/>
+          </el-icon>
+          <span>AI助手</span>
+        </el-menu-item>
       </el-menu>
       <!-- 右侧侧边栏 -->
       <el-container class="container-right">
@@ -134,7 +140,18 @@
 </template>
 
 <script setup>
-import {Bell, Comment, Document, Folder, Link, Location, Memo, SwitchButton, User,} from "@element-plus/icons-vue";
+import {
+  Bell,
+  Comment,
+  Document,
+  Folder,
+  Link,
+  Location,
+  Memo,
+  StarFilled,
+  SwitchButton,
+  User,
+} from "@element-plus/icons-vue";
 import Default from "@/assets/images/default.png"
 import {useUserInfoStore} from "@/stores/user.js";
 import {logoutService, userInfoService} from "@/api/user.js";

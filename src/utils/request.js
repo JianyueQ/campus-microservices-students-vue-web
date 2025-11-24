@@ -49,6 +49,7 @@ instance.interceptors.response.use(
                     type: 'error',
                 })
             }
+
             return Promise.reject(result.data);//异步的状态转化成失败的状态
         }
     },
@@ -81,6 +82,12 @@ instance.interceptors.response.use(
             ElMessage({
                 showClose: true,
                 message: '访问的路径不存在',
+                type: 'error',
+            })
+        }else if (err.response.status === 429){
+            ElMessage({
+                showClose: true,
+                message: err.response.data.msg ? err.response.data.msg : '请求次数过多',
                 type: 'error',
             })
         }
