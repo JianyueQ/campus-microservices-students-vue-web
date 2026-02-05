@@ -138,7 +138,7 @@ const sendMessage = async () => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'token': useTokenStore().token
+        'Authorization': useTokenStore().token
       },
       body: JSON.stringify({ question: userMessage })
     });

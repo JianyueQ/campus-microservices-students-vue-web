@@ -44,6 +44,12 @@
           </el-icon>
           <span>考勤签到</span>
         </el-menu-item>
+        <el-menu-item index="/chat">
+          <el-icon>
+            <Message/>
+          </el-icon>
+          <span>聊天</span>
+        </el-menu-item>
         <el-menu-item index="/qa">
           <el-icon>
             <StarFilled/>
@@ -111,7 +117,7 @@
           </router-view>
         </el-main>
         <!-- 底栏容器 -->
-        <el-footer> 校园微服务系统 ©2025 Created by Wei Jiajun</el-footer>
+        <el-footer> 高校课程桶平台 ©2025 Created by Wei Jiajun</el-footer>
       </el-container>
     </el-container>
 
@@ -147,7 +153,7 @@ import {
   Folder,
   Link,
   Location,
-  Memo,
+  Memo, Message,
   StarFilled,
   SwitchButton,
   User,

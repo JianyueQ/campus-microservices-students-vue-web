@@ -56,7 +56,7 @@ import {getVerifyCodeService, refreshVerifyCodeService} from "@/api/verifyCode.j
 const form = ref(); // 获取 el-form 实例
 const loginErrorCount = ref(0); // 登录失败次数
 const isLocked = ref(false);   // 是否被锁定
-const lockDuration = 30;       // 锁定时间（秒）
+const lockDuration = 5;       // 锁定时间（秒）
 const loading = ref(false)  //控制登录按钮的加载状态
 const setUserInfo = useUserInfoStore() // 获取用户信息存储实例
 // 验证码开关
@@ -129,7 +129,7 @@ const login = async () => {
     await router.push('/');
   } catch (error) {
     loginErrorCount.value += 1;
-    if (loginErrorCount.value >= 5) {
+    if (loginErrorCount.value >= 7) {
       isLocked.value = true;
       let count = lockDuration;
       const timer = setInterval(() => {

@@ -17,7 +17,7 @@ instance.interceptors.request.use(
     (config) => {
         const tokenStore = useTokenStore();
         if (tokenStore.token) {
-            config.headers.Token = tokenStore.token
+            config.headers.Authorization = tokenStore.token
         }
         return config;
     },
